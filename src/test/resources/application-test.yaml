@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL
+    driverClassName: org.h2.Driver
+
+  security:
+    oauth2:
+      resource server:
+        jwt:
+          issuer-uri: mock://test-issuer
+
+  kafka:
+    bootstrap-servers: mock://test-kafka
+    topics:
+      inquiry-topic: test

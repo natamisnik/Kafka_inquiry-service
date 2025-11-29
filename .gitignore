@@ -10,3 +10,6 @@ logs/
 *.iws
 *.iml
 *.ipr
+
+### Test files ###
+http-requests

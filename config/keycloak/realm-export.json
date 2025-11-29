@@ -1,0 +1,146 @@
+{
+  "realm": "iprody",
+  "enabled": true,
+  "displayName": "iprody Realm",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["en", "ru"],
+  "defaultLocale": "en",
+
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN",
+        "description": "Application administrator",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "MANAGER",
+        "description": "Application manager",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "TEACHER",
+        "description": "Teacher / Instructor",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "INTERN",
+        "description": "Intern / Student",
+        "composite": false,
+        "clientRole": false
+      }
+    ]
+  },
+
+  "groups": [
+    {
+      "name": "ADMIN",
+      "path": "/ADMIN",
+      "realmRoles": ["ADMIN"]
+    },
+    {
+      "name": "MANAGER",
+      "path": "/MANAGER",
+      "realmRoles": ["MANAGER"]
+    },
+    {
+      "name": "TEACHER",
+      "path": "/TEACHER",
+      "realmRoles": ["TEACHER"]
+    },
+    {
+      "name": "INTERN",
+      "path": "/INTERN",
+      "realmRoles": ["INTERN"]
+    }
+  ],
+
+  "users": [
+    {
+      "username": "admin_user",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "User",
+      "groups": ["/ADMIN"],
+      "email": "admin_user@mail.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "manager_user",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Manager",
+      "lastName": "User",
+      "email": "manager_user@mail.com",
+      "groups": ["/MANAGER"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "teacher_user",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Teacher",
+      "lastName": "User",
+      "email": "teacher_user@mail.com",
+      "groups": ["/TEACHER"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "intern_user",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Intern",
+      "lastName": "User",
+      "email": "intern_user@mail.com",
+      "groups": ["/INTERN"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+
+  "clients": [
+    {
+      "clientId": "iprody-service",
+      "name": "iprody Public Client",
+      "publicClient": true,
+      "enabled": true,
+      "redirectUris": ["*"],
+      "webOrigins": ["*"],
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ]
+}

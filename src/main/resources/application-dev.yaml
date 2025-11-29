@@ -1,2 +1,22 @@
 server:
-  port: 8080
+  port: 8081
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:5432/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PW}
+
+  security:
+    oauth2:
+      resource-server:
+        jwt:
+          issuer-uri: http://${KEYCLOAK_HOST}:8080/realms/iprody
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+    topics:
+      inquiry-topic: ${KAFKA_INQUIRY_TOPIC}
