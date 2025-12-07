@@ -30,6 +30,7 @@ public class SecurityConfiguration {
                 )
                 .authorizeHttpRequests(authorizeRequests ->
                         authorizeRequests
+                                .requestMatchers("/test").permitAll()
                                 .requestMatchers("/inquiry/**")
                                 .hasAnyRole("MANAGER", "TEACHER", "ADMIN")
                                 .anyRequest().authenticated())

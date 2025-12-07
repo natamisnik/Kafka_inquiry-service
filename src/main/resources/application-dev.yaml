@@ -1,22 +1,25 @@
 server:
-  port: 8081
+  port: 8082
 spring:
   datasource:
-    url: jdbc:postgresql://${DB_HOST}:5432/${DB_NAME}
-    username: ${DB_USER}
-    password: ${DB_PW}
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:inquiry-service}
+    username: ${DB_USER:admin}
+    password: ${DB_PW:admin}
 
   security:
     oauth2:
       resource-server:
         jwt:
-          issuer-uri: http://${KEYCLOAK_HOST}:8080/realms/iprody
+          issuer-uri: http://${KEYCLOAK_HOST:localhost}:8080/realms/iprody
 
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost}:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
     topics:
-      inquiry-topic: ${KAFKA_INQUIRY_TOPIC}
+      inquiry-topic: ${KAFKA_INQUIRY_TOPIC:}
+app:
+  trace-id:
+    header: ${TRACE_ID_HEADER:trace-id}

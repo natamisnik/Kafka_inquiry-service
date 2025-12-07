@@ -1,5 +1,6 @@
 package com.iprody.inquiry.controller;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,7 +9,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 @RestController
-@RequestMapping("/inquiry")
+@RequestMapping()
+@Slf4j
 public class InquiryController {
 
     @Value("${spring.kafka.topics.inquiry-topic}")
@@ -21,9 +23,17 @@ public class InquiryController {
         this.kafkaTemplate = kafkaTemplateDi;
     }
 
-    @GetMapping
+    @GetMapping("/inquiry")
     String testInquiry() {
         kafkaTemplate.send(inquiryTopic, "Inquiry");
+        log.info("Request successfully sent to kafka topic: {}",
+                inquiryTopic);
+        return "Inquiry";
+    }
+
+    @GetMapping("/test")
+    String test() {
+        log.info("Test request received");
         return "Inquiry";
     }
 }

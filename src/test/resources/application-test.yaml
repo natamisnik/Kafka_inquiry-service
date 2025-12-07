@@ -13,3 +13,6 @@ spring:
     bootstrap-servers: mock://test-kafka
     topics:
       inquiry-topic: test
+app:
+  trace-id:
+    header: trace-id
