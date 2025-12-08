@@ -1,5 +1,11 @@
 server:
-  port: 8082
+  port: 8081
+  ssl:
+    enabled: true
+    key-store: classpath:security/keystore.p12
+    key-store-password: elephant
+    key-store-type: PKCS12
+    enabled-protocols: TLSv1.2
 spring:
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:inquiry-service}
