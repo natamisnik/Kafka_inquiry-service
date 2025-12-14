@@ -1,8 +1,7 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:testdb;MODE=PostgreSQL
-    driverClassName: org.h2.Driver
-
+    url: jdbc:tc:postgresql:17.7:///inquiry_test
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
   security:
     oauth2:
       resource server:
