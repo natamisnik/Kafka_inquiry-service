@@ -21,7 +21,8 @@ public interface InquiryRepository extends JpaRepository<Inquiry, UUID> {
                 pageable,
                 filter.status(),
                 filter.customer(),
-                filter.manager());
+                filter.manager(),
+                filter.product());
     }
 
     @Query("""
@@ -29,10 +30,12 @@ public interface InquiryRepository extends JpaRepository<Inquiry, UUID> {
              where (:status is null or i.status = :#{#status})
             and (:managerId is null or i.managerRefId = :#{#managerId})
             and (:customerId is null or i.customerRefId = :#{#customerId})
+            and (:productId is null or i.productRefId = :#{#productId})
             """)
     Page<Inquiry> getInquiriesByFilter(
             Pageable pageable,
             @Param("status") Status status,
             @Param("customerId") UUID customer,
-            @Param("managerId") UUID manager);
+            @Param("managerId") UUID manager,
+            @Param("productId") UUID product);
 }

@@ -85,7 +85,9 @@ class InquiryServiceTest {
         var filter = new InquiryFilter(
                 Status.NEW,
                 UUID.fromString("123e4567-e89b-12d3-a456-426614174001"),
-                UUID.fromString("123e4567-e89b-12d3-a456-426614174002"));
+                UUID.fromString("123e4567-e89b-12d3-a456-426614174002"),
+                UUID.fromString("123e4567-e89b-12d3-a456-426614174003")
+        );
         var sorting = new Sorting(InquirySortField.STATUS, Sort.Direction.ASC);
         var pagination = new Pagination(0, TEST_LIMIT);
 

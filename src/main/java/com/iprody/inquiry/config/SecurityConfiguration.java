@@ -30,10 +30,17 @@ public class SecurityConfiguration {
                 )
                 .authorizeHttpRequests(authorizeRequests ->
                         authorizeRequests
-                                .requestMatchers("/test").permitAll()
+                                .requestMatchers(
+                                        "/swagger-ui.html",
+                                        "/swagger-ui/**",
+                                        "/v3/api-docs/**",
+                                        "/api-docs/**",
+                                       "/swagger-resources/**"
+                                ).permitAll()
                                 .requestMatchers("/inquiry/**")
                                 .hasAnyRole("MANAGER", "TEACHER", "ADMIN")
-                                .anyRequest().authenticated())
+                                .anyRequest()
+                                .authenticated())
                 .sessionManagement(
                         session ->
                         session.sessionCreationPolicy(

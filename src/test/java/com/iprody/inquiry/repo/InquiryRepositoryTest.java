@@ -39,7 +39,11 @@ class InquiryRepositoryTest {
     @Test
     void shouldFindInquiriesIfFilterByStatus() {
         InquiryFilter inquiryFilter =
-                new InquiryFilter(INQUIRY_IN_PROGRESS.getStatus(), null, null);
+                new InquiryFilter(
+                        INQUIRY_IN_PROGRESS.getStatus(),
+                        null,
+                        null,
+                        null);
         Pageable pageable = PageRequest.of(
                 0,
                 TEST_LIMIT,
@@ -57,7 +61,11 @@ class InquiryRepositoryTest {
     void shouldFindInquiriesIfFilterByCustomerId() {
         var customerfilter = inquiry.getCustomerRefId();
         InquiryFilter inquiryFilter =
-                new InquiryFilter(null, customerfilter, null);
+                new InquiryFilter(
+                        null,
+                        customerfilter,
+                        null,
+                        null);
         Pageable pageable = PageRequest.of(
                 0,
                 TEST_LIMIT,
@@ -75,7 +83,11 @@ class InquiryRepositoryTest {
     void shouldFindInquiriesIfFilterByManagerId() {
         var managerFilter = inquiry.getManagerRefId();
         InquiryFilter inquiryFilter =
-                new InquiryFilter(null, null, managerFilter);
+                new InquiryFilter(
+                        null,
+                        null,
+                        managerFilter,
+                        null);
         Pageable pageable = PageRequest.of(
                 0,
                 TEST_LIMIT,

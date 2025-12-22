@@ -1,39 +1,111 @@
 package com.iprody.inquiry.controller;
 
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.iprody.inquiry.controller.dto.InquiryMapper;
+import com.iprody.inquiry.controller.dto.InquiryDataDto;
+import com.iprody.inquiry.controller.dto.InquiryDto;
+import com.iprody.inquiry.controller.dto.InquiryRequestDto;
+import com.iprody.inquiry.controller.util.RestApiStatus;
+import com.iprody.inquiry.service.InquiryService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.http.MediaType;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 
 @RestController
-@RequestMapping()
-@Slf4j
+@RequestMapping("api/inquiry")
+@Validated
+@AllArgsConstructor
 public class InquiryController {
 
-    @Value("${spring.kafka.topics.inquiry-topic}")
-    private String inquiryTopic;
+    private final InquiryService inquiryService;
+    private final InquiryMapper inquiryMapper;
 
-    private final KafkaTemplate<String, String> kafkaTemplate;
-
-    public InquiryController(final KafkaTemplate<String,
-            String> kafkaTemplateDi) {
-        this.kafkaTemplate = kafkaTemplateDi;
+    @Operation(summary = "Get inquiry by guid")
+    @ApiResponses(
+            value = {
+                    @ApiResponse(responseCode = RestApiStatus.OK, description = "OK"),
+                    @ApiResponse(
+                            responseCode = RestApiStatus.NOT_FOUND,
+                            description = "Not Found"),
+                    @ApiResponse(
+                            responseCode = RestApiStatus.UNAUTHORIZED,
+                            description = "Unauthorized"),
+                    @ApiResponse(
+                            responseCode = RestApiStatus.INTERNAL_SERVER_ERROR,
+                            description = "Internal error")
+            })
+    @GetMapping(value = "/{guid}", produces = MediaType.APPLICATION_JSON_VALUE)
+    InquiryDto getInquiry(final @PathVariable UUID guid) {
+        return inquiryMapper.toDto(inquiryService.getInquiry(guid));
     }
 
-    @GetMapping("/inquiry")
-    String testInquiry() {
-        kafkaTemplate.send(inquiryTopic, "Inquiry");
-        log.info("Request successfully sent to kafka topic: {}",
-                inquiryTopic);
-        return "Inquiry";
+    @Operation(summary = "Create inquiry")
+    @ApiResponses(
+            value = {
+                    @ApiResponse(responseCode = RestApiStatus.OK, description = "OK"),
+                    @ApiResponse(
+                            responseCode = RestApiStatus.UNAUTHORIZED,
+                            description = "Unauthorized"),
+                    @ApiResponse(
+                            responseCode = RestApiStatus.INTERNAL_SERVER_ERROR,
+                            description = "Internal error")
+            })
+    @PostMapping(value = "/new", produces = MediaType.APPLICATION_JSON_VALUE,
+            consumes = MediaType.APPLICATION_JSON_VALUE)
+    InquiryDto createInquiry(final @RequestBody @Valid InquiryDataDto dataDto) {
+        var inquiry = inquiryMapper.toObject(dataDto);
+        return inquiryMapper.toDto(inquiryService.saveInquiry(inquiry));
     }
 
-    @GetMapping("/test")
-    String test() {
-        log.info("Test request received");
-        return "Inquiry";
+    @Operation(summary = "Update inquiry")
+    @ApiResponses(
+            value = {
+                    @ApiResponse(responseCode = RestApiStatus.OK, description = "OK"),
+                    @ApiResponse(
+                            responseCode = RestApiStatus.UNAUTHORIZED,
+                            description = "Unauthorized"),
+                    @ApiResponse(
+                            responseCode = RestApiStatus.INTERNAL_SERVER_ERROR,
+                            description = "Internal error")
+            })
+    @PutMapping(value = "/{guid}", produces = MediaType.APPLICATION_JSON_VALUE,
+            consumes = MediaType.APPLICATION_JSON_VALUE)
+    InquiryDto updateInquiry(
+            final @RequestBody @Valid InquiryDataDto dataDto,
+            final @PathVariable UUID guid) {
+        var inquiry = inquiryMapper.toObject(dataDto);
+        return inquiryMapper.toDto(inquiryService.updateInquiry(
+                inquiry, guid));
+    }
+
+    @Operation(summary = "Get inquiries filtered")
+    @ApiResponses(
+            value = {
+                    @ApiResponse(responseCode = RestApiStatus.OK, description = "OK"),
+                    @ApiResponse(
+                            responseCode = RestApiStatus.UNAUTHORIZED,
+                            description = "Unauthorized"),
+                    @ApiResponse(
+                            responseCode = RestApiStatus.INTERNAL_SERVER_ERROR,
+                            description = "Internal error")
+            })
+    @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE,
+            consumes = MediaType.APPLICATION_JSON_VALUE)
+    Page<InquiryDto> getInquiries(
+            final @RequestBody @Valid InquiryRequestDto requestDto) {
+        var filter = inquiryMapper.toObject(requestDto.filter());
+        var pagination = inquiryMapper.toObject(requestDto.pagination());
+        var sorting = inquiryMapper.toObject(requestDto.sorting());
+
+        return inquiryService.getInquiries(pagination, sorting, filter)
+                .map(inquiryMapper::toDto);
     }
 }

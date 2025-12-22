@@ -37,8 +37,9 @@ public class InquiryService {
 
     public Inquiry updateInquiry(final Inquiry inquiry, final UUID guid) {
         log.info("Update inquiry: {} wirth GUID {}", inquiry, guid);
-        getInquiry(guid);
+        var dbInquiry = getInquiry(guid);
         inquiry.setGuid(guid);
+        inquiry.setCreatedAt(dbInquiry.getCreatedAt());
         inquiry.setUpdatedAt(Timestamp.from(Instant.now()));
         return inquiryRepository.save(inquiry);
     }
