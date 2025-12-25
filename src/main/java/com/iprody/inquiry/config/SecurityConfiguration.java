@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -20,6 +21,7 @@ public class SecurityConfiguration {
     public SecurityFilterChain securityFilterChain(final HttpSecurity http)
             throws Exception {
         return http
+                .csrf(AbstractHttpConfigurer::disable)
                 .oauth2ResourceServer(
                         resourceServer ->
                                 resourceServer.jwt(
@@ -37,7 +39,7 @@ public class SecurityConfiguration {
                                         "/api-docs/**",
                                        "/swagger-resources/**"
                                 ).permitAll()
-                                .requestMatchers("/inquiry/**")
+                                .requestMatchers("api/inquiry/**")
                                 .hasAnyRole("MANAGER", "TEACHER", "ADMIN")
                                 .anyRequest()
                                 .authenticated())

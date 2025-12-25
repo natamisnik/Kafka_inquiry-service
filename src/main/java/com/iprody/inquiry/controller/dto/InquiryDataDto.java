@@ -7,10 +7,10 @@ import jakarta.validation.constraints.NotNull;
 import java.util.UUID;
 
 @Schema
-public record InquiryDataDto(@NotNull UUID productRefId,
-                             @NotNull UUID managerRefId,
-                             @NotNull UUID customerRefId,
-                             @NotNull String source,
+public record InquiryDataDto(@NotNull(message = "can not be null") UUID productRefId,
+                             @NotNull(message = "can not be null") UUID managerRefId,
+                             @NotNull(message = "can not be null") UUID customerRefId,
+                             @NotNull(message = "can not be null") String source,
                              Status status,
                              String comment,
                              String note) {

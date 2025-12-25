@@ -66,7 +66,7 @@ class InquiryServiceTest {
     void shouldThrowExceptionIfInquiryNotFound() {
         var guid = INQUIRY_DB.getGuid();
         var expectedException =
-                new NotFoundException("Inquiry not found by id " + guid);
+                new NotFoundException("Inquiry not found by guid", guid);
 
         when(inquiryRepository.findById(guid))
                 .thenReturn(Optional.empty());

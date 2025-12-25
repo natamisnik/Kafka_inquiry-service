@@ -61,8 +61,7 @@ public class InquiryService {
         log.info("Get inquiry: {}", guid);
         return inquiryRepository.findById(guid)
                 .orElseThrow(() ->
-                        new NotFoundException("Inquiry not found by id "
-                                + guid));
+                        new NotFoundException("Inquiry not found by guid", guid));
     }
 
 }

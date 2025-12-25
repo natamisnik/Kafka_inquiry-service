@@ -4,9 +4,13 @@ import com.iprody.inquiry.controller.dto.InquiryMapper;
 import com.iprody.inquiry.controller.dto.InquiryDataDto;
 import com.iprody.inquiry.controller.dto.InquiryDto;
 import com.iprody.inquiry.controller.dto.InquiryRequestDto;
+import com.iprody.inquiry.controller.exception.ErrorDto;
+import com.iprody.inquiry.controller.exception.ErrorDtoDetailed;
 import com.iprody.inquiry.controller.util.RestApiStatus;
 import com.iprody.inquiry.service.InquiryService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
@@ -34,13 +38,17 @@ public class InquiryController {
                     @ApiResponse(responseCode = RestApiStatus.OK, description = "OK"),
                     @ApiResponse(
                             responseCode = RestApiStatus.NOT_FOUND,
-                            description = "Not Found"),
+                            description = "Not Found",
+                            content = @Content(schema = @Schema(implementation = ErrorDtoDetailed.class))),
                     @ApiResponse(
                             responseCode = RestApiStatus.UNAUTHORIZED,
-                            description = "Unauthorized"),
+                            description = "Unauthorized",
+                            content = @Content()),
+
                     @ApiResponse(
                             responseCode = RestApiStatus.INTERNAL_SERVER_ERROR,
-                            description = "Internal error")
+                            description = "Internal error",
+                            content = @Content(schema = @Schema(implementation = ErrorDto.class)))
             })
     @GetMapping(value = "/{guid}", produces = MediaType.APPLICATION_JSON_VALUE)
     InquiryDto getInquiry(final @PathVariable UUID guid) {
@@ -53,10 +61,16 @@ public class InquiryController {
                     @ApiResponse(responseCode = RestApiStatus.OK, description = "OK"),
                     @ApiResponse(
                             responseCode = RestApiStatus.UNAUTHORIZED,
-                            description = "Unauthorized"),
+                            description = "Unauthorized",
+                            content = @Content()),
                     @ApiResponse(
                             responseCode = RestApiStatus.INTERNAL_SERVER_ERROR,
-                            description = "Internal error")
+                            description = "Internal error",
+                            content = @Content(schema = @Schema(implementation = ErrorDto.class))),
+                    @ApiResponse(
+                            responseCode = RestApiStatus.BAD_REQUEST,
+                            description = "Bad Request",
+                            content = @Content(schema = @Schema(implementation = ErrorDto.class)))
             })
     @PostMapping(value = "/new", produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -71,10 +85,15 @@ public class InquiryController {
                     @ApiResponse(responseCode = RestApiStatus.OK, description = "OK"),
                     @ApiResponse(
                             responseCode = RestApiStatus.UNAUTHORIZED,
-                            description = "Unauthorized"),
+                            description = "Unauthorized",
+                            content = @Content()),
                     @ApiResponse(
                             responseCode = RestApiStatus.INTERNAL_SERVER_ERROR,
-                            description = "Internal error")
+                            description = "Internal error"),
+                    @ApiResponse(
+                            responseCode = RestApiStatus.BAD_REQUEST,
+                            description = "Bad Request",
+                            content = @Content(schema = @Schema(implementation = ErrorDto.class)))
             })
     @PutMapping(value = "/{guid}", produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -92,10 +111,12 @@ public class InquiryController {
                     @ApiResponse(responseCode = RestApiStatus.OK, description = "OK"),
                     @ApiResponse(
                             responseCode = RestApiStatus.UNAUTHORIZED,
-                            description = "Unauthorized"),
+                            description = "Unauthorized",
+                            content = @Content()),
                     @ApiResponse(
                             responseCode = RestApiStatus.INTERNAL_SERVER_ERROR,
-                            description = "Internal error")
+                            description = "Internal error",
+                            content = @Content(schema = @Schema(implementation = ErrorDto.class)))
             })
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.APPLICATION_JSON_VALUE)
