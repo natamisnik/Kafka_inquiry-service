@@ -140,7 +140,7 @@ class InquiryControllerTest {
                 .thenReturn(resultList);
         when(inquiryMapper.toDto(INQUIRY)).thenReturn(INQUIRY_DTO);
 
-        var contentAsString = mockMvc.perform(post(INQUIRY_API)
+        var contentAsString = mockMvc.perform(post(INQUIRY_API + "/page")
                         .content(objectMapper.writeValueAsString(request))
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
@@ -158,11 +158,10 @@ class InquiryControllerTest {
     @Test
     @WithMockUser
     void shouldSuccessSaveConfigurations() throws Exception {
-        when(inquiryService.saveInquiry(any())).thenReturn(INQUIRY);
+        when(inquiryService.createAndSaveInquiry(any())).thenReturn(INQUIRY);
         when(inquiryMapper.toDto(INQUIRY)).thenReturn(INQUIRY_DTO);
 
-        var contentAsString = mockMvc.perform(post(INQUIRY_API
-                        + "/new")
+        var contentAsString = mockMvc.perform(post(INQUIRY_API)
                         .content(objectMapper.writeValueAsString(INQUIRY_DATA_DTO))
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
@@ -174,7 +173,7 @@ class InquiryControllerTest {
         var result = objectMapper.writeValueAsString(INQUIRY_DTO);
 
         assertEquals(result, contentAsString);
-        verify(inquiryService, times(1)).saveInquiry(any());
+        verify(inquiryService, times(1)).createAndSaveInquiry(any());
     }
 
     @Test
@@ -189,8 +188,7 @@ class InquiryControllerTest {
                         Status.IN_PROGRESS,
                         null, null));
 
-        var contentAsString = mockMvc.perform(post(INQUIRY_API
-                        + "/new")
+        var contentAsString = mockMvc.perform(post(INQUIRY_API)
                         .content(inquiryData)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isBadRequest())

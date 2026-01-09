@@ -1,9 +1,6 @@
 package com.iprody.inquiry.controller;
 
-import com.iprody.inquiry.controller.dto.InquiryMapper;
-import com.iprody.inquiry.controller.dto.InquiryDataDto;
-import com.iprody.inquiry.controller.dto.InquiryDto;
-import com.iprody.inquiry.controller.dto.InquiryRequestDto;
+import com.iprody.inquiry.controller.dto.*;
 import com.iprody.inquiry.controller.exception.ErrorDto;
 import com.iprody.inquiry.controller.exception.ErrorDtoDetailed;
 import com.iprody.inquiry.controller.util.RestApiStatus;
@@ -72,11 +69,11 @@ public class InquiryController {
                             description = "Bad Request",
                             content = @Content(schema = @Schema(implementation = ErrorDto.class)))
             })
-    @PostMapping(value = "/new", produces = MediaType.APPLICATION_JSON_VALUE,
+    @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     InquiryDto createInquiry(final @RequestBody @Valid InquiryDataDto dataDto) {
         var inquiry = inquiryMapper.toObject(dataDto);
-        return inquiryMapper.toDto(inquiryService.saveInquiry(inquiry));
+        return inquiryMapper.toDto(inquiryService.createAndSaveInquiry(inquiry));
     }
 
     @Operation(summary = "Update inquiry")
@@ -98,7 +95,7 @@ public class InquiryController {
     @PutMapping(value = "/{guid}", produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     InquiryDto updateInquiry(
-            final @RequestBody @Valid InquiryDataDto dataDto,
+            final @RequestBody @Valid InquiryUpdateDataDto dataDto,
             final @PathVariable UUID guid) {
         var inquiry = inquiryMapper.toObject(dataDto);
         return inquiryMapper.toDto(inquiryService.updateInquiry(
@@ -118,7 +115,8 @@ public class InquiryController {
                             description = "Internal error",
                             content = @Content(schema = @Schema(implementation = ErrorDto.class)))
             })
-    @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE,
+    @PostMapping(value = "/page",
+            produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     Page<InquiryDto> getInquiries(
             final @RequestBody @Valid InquiryRequestDto requestDto) {

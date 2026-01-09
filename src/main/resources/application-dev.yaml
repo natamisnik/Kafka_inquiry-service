@@ -19,13 +19,19 @@ spring:
           issuer-uri: http://${KEYCLOAK_HOST:localhost}:8080/realms/iprody
 
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost}:9092
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.iprody.inquiry.kafka.dto"
+        spring.json.type.mapping: "paymentDto: com.iprody.inquiry.kafka.dto.PaymentEvent"
+        spring.json.value.default.type: com.iprody.inquiry.kafka.dto.PaymentEvent
+      group-id: "inquiry-1"
 
     topics:
-      inquiry-topic: ${KAFKA_INQUIRY_TOPIC:}
+      payment-to-inquiry-topic: ${PAYMENT_TO_INQUIRY_TOPIC:inquiry.payment.status.update}
 app:
   trace-id:
     header: ${TRACE_ID_HEADER:trace-id}

@@ -16,6 +16,8 @@ public interface InquiryMapper {
 
     Inquiry toObject(InquiryDataDto inquiry);
 
+    Inquiry toObject(InquiryUpdateDataDto inquiry);
+
     @BeanMapping(nullValueMappingStrategy =
             NullValueMappingStrategy.RETURN_DEFAULT)
     InquiryFilter toObject(InquiryFilterDto filter);

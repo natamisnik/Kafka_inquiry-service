@@ -37,7 +37,7 @@ class InquiryServiceTest {
         ArgumentCaptor<Inquiry> inquiryArgumentCaptor =
                 ArgumentCaptor.forClass(Inquiry.class);
 
-        inquiryService.saveInquiry(INQUIRY_CREATE);
+        inquiryService.createAndSaveInquiry(INQUIRY_CREATE);
 
         verify(inquiryRepository, times(1))
                 .save(inquiryArgumentCaptor.capture());
@@ -58,8 +58,8 @@ class InquiryServiceTest {
 
         verify(inquiryRepository, times(1))
                 .save(inquiryArgumentCaptor.capture());
-        var updateddValue = inquiryArgumentCaptor.getValue();
-        assertNotNull(updateddValue.getUpdatedAt(), "Update date was set");
+        var updatedValue = inquiryArgumentCaptor.getValue();
+        assertNotNull(updatedValue.getUpdatedAt(), "Update date was set");
     }
 
     @Test

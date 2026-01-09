@@ -28,7 +28,7 @@ public class InquiryService {
         this.inquiryRepository = inquiryRepository;
     }
 
-    public Inquiry saveInquiry(final Inquiry inquiry) {
+    public Inquiry createAndSaveInquiry(final Inquiry inquiry) {
         log.info("Save new inquiry: {}", inquiry);
         inquiry.setCreatedAt(Timestamp.from(Instant.now()));
         inquiry.setStatus(Status.NEW);
@@ -38,10 +38,10 @@ public class InquiryService {
     public Inquiry updateInquiry(final Inquiry inquiry, final UUID guid) {
         log.info("Update inquiry: {} wirth GUID {}", inquiry, guid);
         var dbInquiry = getInquiry(guid);
-        inquiry.setGuid(guid);
-        inquiry.setCreatedAt(dbInquiry.getCreatedAt());
-        inquiry.setUpdatedAt(Timestamp.from(Instant.now()));
-        return inquiryRepository.save(inquiry);
+        dbInquiry.setComment(inquiry.getComment());
+        dbInquiry.setNote(inquiry.getNote());
+        dbInquiry.setUpdatedAt(Timestamp.from(Instant.now()));
+        return inquiryRepository.save(dbInquiry);
     }
 
     public Page<Inquiry> getInquiries(final Pagination pagination,
@@ -58,10 +58,15 @@ public class InquiryService {
     }
 
     public Inquiry getInquiry(final UUID guid) {
-        log.info("Get inquiry: {}", guid);
+        log.info("Get inquiry by quid: {}", guid);
         return inquiryRepository.findById(guid)
                 .orElseThrow(() ->
                         new NotFoundException("Inquiry not found by guid", guid));
+    }
+
+    public Inquiry saveInquiry(final Inquiry inquiry) {
+        log.info("Save inquiry: {}", inquiry);
+        return inquiryRepository.save(inquiry);
     }
 
 }
