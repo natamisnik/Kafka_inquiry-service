@@ -6,6 +6,7 @@ import com.iprody.inquiry.controller.dto.InquiryMapper;
 import com.iprody.inquiry.controller.dto.InquiryRequestDto;
 import com.iprody.inquiry.controller.exception.ErrorDto;
 import com.iprody.inquiry.controller.exception.ErrorDtoDetailed;
+import com.iprody.inquiry.service.InquiryFacade;
 import com.iprody.inquiry.service.InquiryService;
 import com.iprody.inquiry.service.domain.Status;
 import com.iprody.inquiry.service.exception.NotFoundException;
@@ -48,6 +49,9 @@ class InquiryControllerTest {
 
     @MockitoBean
     private InquiryService inquiryService;
+
+    @MockitoBean
+    private InquiryFacade inquiryFacade;
 
     @MockitoBean
     private InquiryMapper inquiryMapper;
@@ -109,7 +113,7 @@ class InquiryControllerTest {
     @Test
     @WithMockUser
     void shouldSuccessUpdateConfiguration() throws Exception {
-        when(inquiryService.updateInquiry(any(), any())).thenReturn(INQUIRY);
+        when(inquiryFacade.updateInquiry(any(), any())).thenReturn(INQUIRY);
         when(inquiryMapper.toDto(INQUIRY)).thenReturn(INQUIRY_DTO);
         var guid = UUID.randomUUID();
 
@@ -126,7 +130,7 @@ class InquiryControllerTest {
         var result = objectMapper.writeValueAsString(INQUIRY_DTO);
 
         assertEquals(result, contentAsString);
-        verify(inquiryService, times(1)).updateInquiry(any(), any());
+        verify(inquiryFacade, times(1)).updateInquiry(any(), any());
     }
 
     @Test
@@ -158,7 +162,7 @@ class InquiryControllerTest {
     @Test
     @WithMockUser
     void shouldSuccessSaveConfigurations() throws Exception {
-        when(inquiryService.createAndSaveInquiry(any())).thenReturn(INQUIRY);
+        when(inquiryFacade.createAndSaveInquiry(any())).thenReturn(INQUIRY);
         when(inquiryMapper.toDto(INQUIRY)).thenReturn(INQUIRY_DTO);
 
         var contentAsString = mockMvc.perform(post(INQUIRY_API)
@@ -173,7 +177,7 @@ class InquiryControllerTest {
         var result = objectMapper.writeValueAsString(INQUIRY_DTO);
 
         assertEquals(result, contentAsString);
-        verify(inquiryService, times(1)).createAndSaveInquiry(any());
+        verify(inquiryFacade, times(1)).createAndSaveInquiry(any());
     }
 
     @Test

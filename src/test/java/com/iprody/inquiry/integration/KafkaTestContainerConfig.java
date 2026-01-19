@@ -1,4 +1,4 @@
-package com.iprody.inquiry.kafka;
+package com.iprody.inquiry.integration;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -14,7 +14,6 @@ public class KafkaTestContainerConfig {
 
     private static final int KAFKA_PORT = 9092;
     private static final int KAFKA_PORT_INTERNAL = 9093;
-
     public static final int PARTITION_COUNT = 1;
 
     @Container
@@ -28,21 +27,24 @@ public class KafkaTestContainerConfig {
 
         registry.add("spring.kafka.bootstrap-servers",
                 KAFKA_CONTAINER::getBootstrapServers);
-        registry.add("kafka.topics.payment-to-inquiry-topic",
+        registry.add("spring.kafka.topics.payment-to-inquiry-topic",
                 () -> "test.payment.status.update");
+        registry.add("spring.kafka.topics.inquiry-to-arrangement-topic",
+                () -> "test.inquiry.paid");
     }
 
     @BeforeAll
     static void setupKafkaTopics() {
-        createTopic();
+        createTopic("test.payment.status.update");
+        createTopic("test.inquiry.paid");
     }
 
-    private static void createTopic() {
+    private static void createTopic(final String topic) {
         try {
             KAFKA_CONTAINER.execInContainer(
                     "kafka-topics",
                     "--create",
-                    "--topic", "test.payment.status.update",
+                    "--topic", topic,
                     "--partitions", String.valueOf(KafkaTestContainerConfig.PARTITION_COUNT),
                     "--replication-factor", "1",
                     "--bootstrap-server", "localhost:9092"
@@ -52,5 +54,3 @@ public class KafkaTestContainerConfig {
         }
     }
 }
-
-

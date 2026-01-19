@@ -4,6 +4,7 @@ import com.iprody.inquiry.controller.dto.*;
 import com.iprody.inquiry.controller.exception.ErrorDto;
 import com.iprody.inquiry.controller.exception.ErrorDtoDetailed;
 import com.iprody.inquiry.controller.util.RestApiStatus;
+import com.iprody.inquiry.service.InquiryFacade;
 import com.iprody.inquiry.service.InquiryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -27,6 +28,7 @@ import java.util.UUID;
 public class InquiryController {
 
     private final InquiryService inquiryService;
+    private final InquiryFacade inquiryFacade;
     private final InquiryMapper inquiryMapper;
 
     @Operation(summary = "Get inquiry by guid")
@@ -73,7 +75,7 @@ public class InquiryController {
             consumes = MediaType.APPLICATION_JSON_VALUE)
     InquiryDto createInquiry(final @RequestBody @Valid InquiryDataDto dataDto) {
         var inquiry = inquiryMapper.toObject(dataDto);
-        return inquiryMapper.toDto(inquiryService.createAndSaveInquiry(inquiry));
+        return inquiryMapper.toDto(inquiryFacade.createAndSaveInquiry(inquiry));
     }
 
     @Operation(summary = "Update inquiry")
@@ -98,7 +100,7 @@ public class InquiryController {
             final @RequestBody @Valid InquiryUpdateDataDto dataDto,
             final @PathVariable UUID guid) {
         var inquiry = inquiryMapper.toObject(dataDto);
-        return inquiryMapper.toDto(inquiryService.updateInquiry(
+        return inquiryMapper.toDto(inquiryFacade.updateInquiry(
                 inquiry, guid));
     }
 

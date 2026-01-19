@@ -30,8 +30,19 @@ spring:
         spring.json.value.default.type: com.iprody.inquiry.kafka.dto.PaymentEvent
       group-id: "inquiry-1"
 
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.type.mapping: "arrangementDto:com.iprody.inquiry.kafka.dto.ArrangementEvent"
+
     topics:
       payment-to-inquiry-topic: ${PAYMENT_TO_INQUIRY_TOPIC:inquiry.payment.status.update}
+      inquiry-to-arrangement-topic: ${INQUIRY_TO_ARRANGEMENT_TOPIC:inquiry.paid}
 app:
   trace-id:
     header: ${TRACE_ID_HEADER:trace-id}
+  services:
+    customer:
+      api:
+        get: ${CUSTOMER_API_GET:http://localhost:8080/customers}

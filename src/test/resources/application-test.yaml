@@ -17,13 +17,19 @@ spring:
       auto-offset-reset: earliest
       properties:
           spring.json.trusted.packages: "com.iprody.inquiry.kafka.dto"
-          spring.json.type.mapping: "paymentDto:com.iprody.inquiry.kafka.dto.PaymentEvent"
           spring.json.value.default.type: com.iprody.inquiry.kafka.dto.PaymentEvent
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.value.default.type: com.iprody.inquiry.kafka.dto.ArrangementEvent
     topics:
       payment-to-inquiry-topic: test.payment.status.update
+      inquiry-to-arrangement-topic: test.inquiry.paid
 app:
   trace-id:
     header: trace-id
+  services:
+    customer:
+      api:
+        get: ${CUSTOMER_API_GET:http://localhost:8083/customers}

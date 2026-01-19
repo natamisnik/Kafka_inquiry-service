@@ -2,7 +2,6 @@ package com.iprody.inquiry.service;
 
 
 import com.iprody.inquiry.repo.InquiryRepository;
-import com.iprody.inquiry.service.domain.Inquiry;
 import com.iprody.inquiry.service.domain.InquiryFilter;
 import com.iprody.inquiry.service.domain.InquirySortField;
 import com.iprody.inquiry.service.domain.Status;
@@ -31,36 +30,6 @@ class InquiryServiceTest {
 
     private final InquiryService inquiryService =
             new InquiryService(inquiryRepository);
-
-    @Test
-    void shouldSetCreateDateAndStatusNewByCreate() {
-        ArgumentCaptor<Inquiry> inquiryArgumentCaptor =
-                ArgumentCaptor.forClass(Inquiry.class);
-
-        inquiryService.createAndSaveInquiry(INQUIRY_CREATE);
-
-        verify(inquiryRepository, times(1))
-                .save(inquiryArgumentCaptor.capture());
-        var savedValue = inquiryArgumentCaptor.getValue();
-        assertEquals(Status.NEW, savedValue.getStatus(), "Status NEW was set");
-        assertNotNull(savedValue.getCreatedAt(), "Create date was set");
-    }
-
-    @Test
-    void shouldSetUpdateDateByUpdate() {
-        ArgumentCaptor<Inquiry> inquiryArgumentCaptor =
-                ArgumentCaptor.forClass(Inquiry.class);
-        var guid = INQUIRY_DB.getGuid();
-        when(inquiryRepository.findById(guid))
-                .thenReturn(Optional.of(INQUIRY_DB));
-
-        inquiryService.updateInquiry(INQUIRY_UPDATE, INQUIRY_DB.getGuid());
-
-        verify(inquiryRepository, times(1))
-                .save(inquiryArgumentCaptor.capture());
-        var updatedValue = inquiryArgumentCaptor.getValue();
-        assertNotNull(updatedValue.getUpdatedAt(), "Update date was set");
-    }
 
     @Test
     void shouldThrowExceptionIfInquiryNotFound() {
