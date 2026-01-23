@@ -35,6 +35,8 @@ services:
       PAYMENT_TO_INQUIRY_TOPIC: ${PAYMENT_TO_INQUIRY_TOPIC}
       INQUIRY_TO_ARRANGEMENT_TOPIC: ${INQUIRY_TO_ARRANGEMENT_TOPIC}
       CUSTOMER_API_GET: ${CUSTOMER_API_GET}
+      PRODUCT_API_GET: ${PRODUCT_API_GET}
+      PAYMENT_API_POST: ${PAYMENT_API_POST}
     depends_on:
       postgres:
         condition: service_healthy

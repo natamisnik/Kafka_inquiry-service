@@ -46,3 +46,9 @@ app:
     customer:
       api:
         get: ${CUSTOMER_API_GET:http://localhost:8080/customers}
+    product:
+      api:
+        get: ${PRODUCT_API_GET:http://localhost:8080/products}
+    payment:
+      api:
+        post: ${Payment_API_POST:http://localhost:8080/api/payments}

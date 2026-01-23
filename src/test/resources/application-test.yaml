@@ -33,3 +33,9 @@ app:
     customer:
       api:
         get: ${CUSTOMER_API_GET:http://localhost:8083/customers}
+    product:
+      api:
+        get: ${PRODUCT_API_GET:http://localhost:8084/products}
+    payment:
+      api:
+        post: ${PAYMENT_API_POST:http://localhost:8084/payments}

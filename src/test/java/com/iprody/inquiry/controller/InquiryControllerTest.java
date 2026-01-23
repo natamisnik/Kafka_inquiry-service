@@ -59,7 +59,6 @@ class InquiryControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-
     @Autowired
     private WebApplicationContext context;
 

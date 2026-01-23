@@ -3,6 +3,7 @@ package com.iprody.inquiry.integration;
 import com.iprody.inquiry.integration.domain.CustomerResponse;
 import com.iprody.inquiry.service.exception.AppException;
 import com.iprody.inquiry.service.exception.NotFoundException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -14,18 +15,11 @@ import java.util.UUID;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CustomerApiService {
 
     private final RestTemplate restTemplate;
-    private final String customerApi;
-
-    public CustomerApiService(
-            final @Value("${app.services.customer.api.get}") String customerApi,
-            final RestTemplate restTemplate
-    ) {
-        this.restTemplate = restTemplate;
-        this.customerApi = customerApi;
-    }
+    @Value("${app.services.customer.api.get}") private String customerApi;
 
     public CustomerResponse getCustomerById(final UUID customerRefId) {
         try {
