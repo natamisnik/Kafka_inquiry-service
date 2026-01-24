@@ -80,7 +80,7 @@ public class IprodyServiceIntegrationTest {
     }
 
     @Test
-    void shouldHTriggerPaymentBuPaymentStatusChange() throws Exception {
+    void shouldTriggerPaymentByPaymentStatusChange() throws Exception {
 
         String expectedResponse = objectMapper.writeValueAsString(PRODUCT_RESPONSE);
         mockProductService(HTTP_200, expectedResponse);

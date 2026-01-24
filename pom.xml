@@ -18,6 +18,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <jmeter-dsl.version>2.2</jmeter-dsl.version>
     </properties>
 
     <dependencies>
@@ -125,6 +126,12 @@
             <groupId>org.mock-server</groupId>
             <artifactId>mockserver-client-java-no-dependencies</artifactId>
             <version>5.15.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>us.abstracta.jmeter</groupId>
+            <artifactId>jmeter-java-dsl</artifactId>
+            <version>${jmeter-dsl.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

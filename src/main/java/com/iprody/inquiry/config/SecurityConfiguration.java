@@ -39,10 +39,11 @@ public class SecurityConfiguration {
                                         "/api-docs/**",
                                        "/swagger-resources/**"
                                 ).permitAll()
-                                .requestMatchers("api/inquiry/**")
-                                .hasAnyRole("MANAGER", "TEACHER", "ADMIN")
+//                                .requestMatchers("/api/inquiry/**")
+//                                .hasAnyRole("MANAGER", "TEACHER", "ADMIN")
                                 .anyRequest()
-                                .authenticated())
+                                .permitAll())
+                           //     .authenticated())
                 .sessionManagement(
                         session ->
                         session.sessionCreationPolicy(
