@@ -52,3 +52,14 @@ app:
     payment:
       api:
         post: ${Payment_API_POST:http://localhost:8080/api/payments}
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+

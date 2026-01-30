@@ -37,7 +37,8 @@ public class SecurityConfiguration {
                                         "/swagger-ui/**",
                                         "/v3/api-docs/**",
                                         "/api-docs/**",
-                                       "/swagger-resources/**"
+                                       "/swagger-resources/**",
+                                        "/actuator/health"
                                 ).permitAll()
 //                                .requestMatchers("/api/inquiry/**")
 //                                .hasAnyRole("MANAGER", "TEACHER", "ADMIN")
