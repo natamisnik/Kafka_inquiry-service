@@ -40,11 +40,10 @@ public class SecurityConfiguration {
                                        "/swagger-resources/**",
                                         "/actuator/health"
                                 ).permitAll()
-//                                .requestMatchers("/api/inquiry/**")
-//                                .hasAnyRole("MANAGER", "TEACHER", "ADMIN")
+                                .requestMatchers("/api/inquiry/**")
+                                .hasAnyRole("MANAGER", "TEACHER", "ADMIN")
                                 .anyRequest()
-                                .permitAll())
-                           //     .authenticated())
+                                .authenticated())
                 .sessionManagement(
                         session ->
                         session.sessionCreationPolicy(

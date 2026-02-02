@@ -41,7 +41,7 @@ graph TB
     
     IS -.->|"2: GET /api/products/{productRefId}"| PRS
     IS -.->|"3: POST /api/payments"| PS
-    IS -.->|"4: GET /api/customers/{customerRefId}"| CS
+    IS -.->|"4: GET /api/customers/by-profile/{profileRefId}"| CS
     IS -.->|"5: kafka push"| INQ_PAID
     
     PS -->|"6: kafka push"| CMD_PAY_CREATE
@@ -83,26 +83,26 @@ graph TB
 │                      API Gateway                            │
 └───────────────┬─────────────────────────────────────────────┘
                 │
-                ├─── POST /api/inquiry/new ───┐
+                ├─── POST /api/inquiry ───┐
                 └─── GET/PUT /api/inquiry ────┤
                                               │
 ┌─────────────────────────────────────────────▼────────────────────────┐
 │                    Inquiry Service                                   │
-│  ✅ Реализовано: REST API, Kafka Consumer                            │
-│  ❌ Не реализовано:                                                  │
+│  ✅ Реализовано: REST API, Kafka Consumer, Kafka Producer                            │
+│  ✅ Реализовано:                                                  │
 │     - REST → Product Service (получение стоимости)                   │
 │     - REST → Payment Service (создание платежа после создания заявки)│
 │     - REST → Customer Service (проверка клиента)                     │
-│     - Kafka/REST → Arrangement Service (добавление в группу)         │
+│     - Kafka → Arrangement Service (добавление в группу)         │
 └───────┬──────────────────────────────────────────────────────────────┘
         │
-        ├─── ❌ REST ────┐
+        ├────────────────┐
         │                │
         ▼                ▼
 ┌───────────────┐  ┌───────────────┐
 │Product Service│  │Payment Service│
 │✅ Service     │  │✅ REST API    │
-│❌ Controller  │  │✅ Kafka       │
+│✅ Controller  │  │✅ Kafka       │
 └───────────────┘  └─────┬─────────┘
                          │
                          ├─── Scheduled Task ─────┐
@@ -176,11 +176,11 @@ graph TB
 ┌─────────────────────────────────────────────┐
 │         Customer Service                    │
 │  ✅ Service Layer                           │
-│  ❌ Controller                              │
-│  ❌ Integration → User Profile              │
+│  ✅ Controller                              │
+│  ✅ Integration → User Profile              │
 └───────┬─────────────────────────────────────┘
         │
-        └─── ❌ HTTP/Kafka ───┐
+        └─── ✅ HTTP/Kafka ───┐
                               │
                               ▼
                     ┌──────────────────┐
@@ -191,32 +191,32 @@ graph TB
 ┌─────────────────────────────────────────────┐
 │       Arrangement Service                   │
 │  ✅ Service Layer                           │
-│  ❌ Controller                              │
-│  ❌ Kafka Listener                          │
+│  ✅ Controller                              │
+│  ✅ Kafka Listener                          │
 └─────────────────────────────────────────────┘
 ```
 
 ## Описание потоков взаимодействия
 
-| № | Откуда | Куда | Тип | Операция | Формат данных | Статус |
-|---|--------|------|-----|----------|---------------|--------|
-| **1** | API Gateway | Inquiry Service | REST API | `POST /api/inquiry/new` - Создание заявки | `InquiryDataDto` (productRefId, customerRefId, managerRefId, source, comment) | ⚠️ Как так получилось, что урл содержит в себе `new`? |
-| **2** | Inquiry Service | Product Service | REST API | Получение стоимости продукта | `GET /api/products/{productRefId}` → `ProductResponse` (price, currency) | ❌ Не реализовано |
-| **3** | Inquiry Service | Payment Service | REST API | Создание платежа после создания заявки | `POST /api/payments` → `PaymentDto` (inquiryRefId, amount из Product Service, currency) | ❌ Не реализовано |
-| **4** | Inquiry Service | Customer Service | REST API | Проверка существования клиента и получение profileRefId | `GET /api/customers/{customerRefId}` → `CustomerResponse` (profileRefId) | ❌ Не реализовано |
-| **5** | Inquiry Service | Arrangement Service | Kafka/REST | Добавление участника в группу после успешной оплаты | Kafka: `inquiry.paid` или REST: `POST /api/groups/{groupId}/members` | ❌ Не реализовано |
-| **6** | Payment Service | Kafka | Kafka Producer | Scheduled Task: отправка платежей со статусом RECEIVED на обработку | Topic: `command.payments.create`, Message: `PaymentDto` | ✅ Реализовано |
-| **7** | Payment Service | Kafka | Kafka Listener | Слушает обновления платежей от XPayment Adapter | Topic: `command.payments.update`, Message: `PaymentResponse` | ✅ Реализовано |
-| **8** | Payment Service | Kafka | Kafka Producer | Отправка уведомления об изменении статуса платежа для Inquiry Service | Topic: `inquiry.payment.status.update`, Message: `InquiryResponse` | ✅ Реализовано |
-| **9** | Kafka | XPayment Adapter | Kafka Consumer | Получение команды на создание платежа во внешнем провайдере | Topic: `command.payments.create`, Message: `PaymentRequest` | ✅ Реализовано |
-| **10** | XPayment Adapter | External Payment Provider | REST API | Создание платежа во внешнем провайдере | `POST /charges` → `ChargeRequest` → `ChargeResponse` | ✅ Реализовано |
-| **11** | XPayment Adapter | External Payment Provider | REST API | Получение статуса платежа (Scheduled Task) | `GET /charges/{chargeId}` → `ChargeResponse` | ✅ Реализовано |
-| **12** | XPayment Adapter | Kafka | Kafka Producer | Отправка обновления статуса платежа | Topic: `command.payments.update`, Message: `PaymentResponse` (guid, status, transactionRefId) | ✅ Реализовано |
-| **13** | Kafka | Payment Service | Kafka Consumer | Получение обновления статуса платежа от XPayment Adapter | Topic: `command.payments.update`, Message: `PaymentResponse` | ✅ Реализовано |
-| **14** | Payment Service | Kafka | Kafka Producer | Отправка уведомления Inquiry Service об изменении статуса платежа | Topic: `inquiry.payment.status.update`, Message: `InquiryResponse` (inquiryId, paymentStatus) | ✅ Реализовано |
-| **15** | Kafka | Inquiry Service | Kafka Consumer | Получение уведомления об изменении статуса платежа | Topic: `payment_enquiry` (⚠️ маппится на `inquiry.payment.status.update`), Message: `PaymentEvent` (inquiryRefId, paymentStatus) | ✅ Реализовано |
-| **16** | Customer Service | User Profile | HTTP/Kafka | Прокидывание данных пользователя при создании/обновлении клиента | HTTP: `POST /user/create` или Kafka topic, Message: минимально необходимые данные пользователя | ❌ Не реализовано |
-| **17** | Arrangement Service | Kafka | Kafka Listener | Слушает события о добавлении участников в группы | Topic: `inquiry.paid` или аналогичный, Message: данные участника и группы | ❌ Не реализовано |
+| № | Откуда | Куда | Тип | Операция                                                              | Формат данных                                                                                 | Статус |
+|---|--------|------|-----|-----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|--------|
+| **1** | API Gateway | Inquiry Service | REST API | `POST /api/inquiry` - Создание заявки                                 | `InquiryDataDto` (productRefId, customerRefId, managerRefId, source, comment)                 | ✅ Реализовано |
+| **2** | Inquiry Service | Product Service | REST API | Получение стоимости продукта                                          | `GET /api/products/{productRefId}` → `ProductResponse` (price, currency)                      | ✅ Реализовано |
+| **3** | Inquiry Service | Payment Service | REST API | Создание платежа после создания заявки                                | `POST /api/payments` → `PaymentDto` (inquiryRefId, amount из Product Service, currency)       | ✅ Реализовано |
+| **4** | Inquiry Service | Customer Service | REST API | Проверка существования клиента и получение profileRefId               | `GET /api/customers/by-profile/{profileRefId}` → `CustomerResponse` (profileRefId)            | ✅ Реализовано|
+| **5** | Inquiry Service | Arrangement Service | Kafka| Добавление участника в группу после успешной оплаты                   | Kafka: `inquiry.paid`                                                                         | ✅ Реализовано |
+| **6** | Payment Service | Kafka | Kafka Producer | Scheduled Task: отправка платежей со статусом RECEIVED на обработку   | Topic: `command.payments.create`, Message: `PaymentDto`                                       | ✅ Реализовано |
+| **7** | Payment Service | Kafka | Kafka Listener | Слушает обновления платежей от XPayment Adapter                       | Topic: `command.payments.update`, Message: `PaymentResponse`                                  | ✅ Реализовано |
+| **8** | Payment Service | Kafka | Kafka Producer | Отправка уведомления об изменении статуса платежа для Inquiry Service | Topic: `inquiry.payment.status.update`, Message: `InquiryResponse`                            | ✅ Реализовано |
+| **9** | Kafka | XPayment Adapter | Kafka Consumer | Получение команды на создание платежа во внешнем провайдере           | Topic: `command.payments.create`, Message: `PaymentRequest`                                   | ✅ Реализовано |
+| **10** | XPayment Adapter | External Payment Provider | REST API | Создание платежа во внешнем провайдере                                | `POST /charges` → `ChargeRequest` → `ChargeResponse`                                          | ✅ Реализовано |
+| **11** | XPayment Adapter | External Payment Provider | REST API | Получение статуса платежа (Scheduled Task)                            | `GET /charges/{chargeId}` → `ChargeResponse`                                                  | ✅ Реализовано |
+| **12** | XPayment Adapter | Kafka | Kafka Producer | Отправка обновления статуса платежа                                   | Topic: `command.payments.update`, Message: `PaymentResponse` (guid, status, transactionRefId) | ✅ Реализовано |
+| **13** | Kafka | Payment Service | Kafka Consumer | Получение обновления статуса платежа от XPayment Adapter              | Topic: `command.payments.update`, Message: `PaymentResponse`                                  | ✅ Реализовано |
+| **14** | Payment Service | Kafka | Kafka Producer | Отправка уведомления Inquiry Service об изменении статуса платежа     | Topic: `inquiry.payment.status.update`, Message: `InquiryResponse` (inquiryId, paymentStatus) | ✅ Реализовано |
+| **15** | Kafka | Inquiry Service | Kafka Consumer | Получение уведомления об изменении статуса платежа                    | Topic: `inquiry.payment.status.update`, Message: `PaymentEvent` (inquiryRefId, paymentStatus) | ✅ Реализовано |
+| **16** | Customer Service | User Profile | HTTP | Получение данных пользователя для создания клиента в Customer Service    | HTTP: `GET /user`  Message: profileRefId                                                      | ✅ Реализовано |
+| **17** | Arrangement Service | Kafka | Kafka Listener | Слушает события о добавлении участников в группы                      | Topic: `inquiry.paid` Message: profileRefId, productRefId                                                 | ✅ Реализовано |
 
 ### Легенда статусов
 
@@ -243,7 +243,7 @@ graph TB
 ### Этап 1: Создание заявки и инициализация платежа
 
 #### Поток 1: API Gateway → Inquiry Service
-**Операция:** `POST /api/inquiry/new` - создание заявки
+**Операция:** `POST /api/inquiry` - создание заявки
 
 **Описание:**
 - API Gateway отправляет запрос на создание заявки
@@ -264,13 +264,12 @@ graph TB
 **Операция:** `GET /api/products/{productRefId}` - Получение стоимости продукта
 
 **Описание:**
-- После создания заявки Inquiry Service запрашивает информацию (стоимость) о продукте
+- При изменении статуса заявки на PAYMENT Inquiry Service запрашивает информацию (стоимость) о продукте
 - Получает `ProductResponse` с полями:
   - `price` (BigDecimal) - цена продукта
   - `currency` (String, ISO 4217) - валюта
-  - еще какие-то поля?
 
-**Статус:** ❌ Связь не реализована
+**Статус:** ✅ Реализовано
 
 ---
 
@@ -285,7 +284,7 @@ graph TB
 - Payment Service создает платеж со статусом `RECEIVED`
 - Сохраняет в БД
 
-**Статус:** ❌ Связь не реализована
+**Статус:** ✅ Реализовано
 
 ---
 
@@ -378,7 +377,7 @@ graph TB
 ---
 
 #### Поток 15: Kafka → Inquiry Service
-**Операция:** `kafka pull` из топика `payment_enquiry` (маппится на `inquiry.payment.status.update`)
+**Операция:** `kafka pull` топик  `inquiry.payment.status.update`
 
 **Описание:**
 - Inquiry Service получает уведомление об изменении статуса платежа
@@ -390,45 +389,43 @@ graph TB
   - `DECLINED` или другие → `Status.REJECTED`
 - Сохраняет изменения в БД
 
-**Статус:** ✅ Реализовано (⚠️ топики?)
+**Статус:** ✅ Реализовано
 
 ---
 
 ### Этап 3: Customer Onboarding и добавление в группу (после успешной оплаты)
 
 #### Поток 4: Inquiry Service → Customer Service
-**Операция:** `GET /api/customers/{customerRefId}` - Проверка существования клиента и получение profileRefId
+**Операция:** `GET /api/customers/by-profile/{profileRefId}` - Проверка существования клиента и получение profileRefId
 
 **Описание:**
 - После успешной оплаты (статус `PAID`) Inquiry Service проверяет существование клиента
 - Получает `CustomerResponse` с полем `profileRefId` - ссылкой на пользователя в User Profile
-- Если `profileRefId` отсутствует, инициирует создание пользователя (поток 16)
+- Если Customer с таким`profileRefId` отсутствует, инициируется создание пользователя в Customer Service(поток 16)
 
-**Статус:** ❌ Не реализовано
+**Статус:** ✅ Реализовано
 
 ---
 
 #### Поток 16: Customer Service → User Profile
-**Операция:** `POST /user/create` - Прокидывание данных пользователя
+**Операция:** `GET /user/{profileRefId}` - Получение данных пользователя для создания клиента в Customer Service
 
 **Описание:**
-- Customer Service прокидывает минимально необходимые данные пользователя в User Profile
-- Использует HTTP (non-persistent) или асинхронную коммуникацию
-- При ошибке предусмотрен retry без создания дубликатов
+- Customer Service отправляет запрос на получение данные пользователя в User Profile
 
-**Статус:** ❌ Не реализовано
+**Статус:** ✅ Реализовано
 
 ---
 
 #### Поток 5: Inquiry Service → Arrangement Service
-**Операция:** Kafka топик `inquiry.paid` или REST `POST /api/groups/{groupId}/members` - Добавление участника в группу
+**Операция:** Kafka топик `inquiry.paid` - Добавление участника в группу
 
 **Описание:**
 - После подтверждения данных о пользователе Inquiry Service инициирует добавление в группу
 - Группа ассоциируется с продуктом (`productRefId` из заявки)
 - Используется `profileRefId` (глобальный идентификатор пользователя) из Customer Service
 
-**Статус:** ❌ Не реализовано
+**Статус:** ✅ Реализовано
 
 ---
 
@@ -440,7 +437,7 @@ graph TB
 - Получает данные участника и группы
 - Добавляет участника в соответствующую группу обучения
 
-**Статус:** ❌ Не реализовано
+**Статус:** ✅ Реализовано
 
 ---
 
@@ -524,19 +521,10 @@ graph TB
 **Kafka Topic (out):** `inquiry.payment.status.update`
 
 **Message Format:** `InquiryResponse` (JSON)
-- `inquiryId` (String) - UUID заявки (маппится из `inquiryRefId`)
+- `inquiryRefId` (String) - UUID заявки
 - `paymentStatus` (PaymentStatus из payment-service: RECEIVED, PENDING, DECLINED, APPROVED, NOT_SENT)
 
-**Проблема формата сообщения:**
-- Payment Service отправляет `InquiryResponse` с полями:
-  - `inquiryId` (String)
-  - `paymentStatus` (PaymentStatus из payment-service)
-- Inquiry Service ожидает `PaymentEvent` с полями:
-  - `inquiryRefId` (UUID)
-  - `paymentStatus` (PaymentStatus из inquiry-service)
-- **Синхронизация либо @JsonAlias**
-
-**Статус:** ❌ Не реализовано
+**Статус:** ✅ Реализовано
 
 ---
 
@@ -547,7 +535,7 @@ graph TB
 **Kafka Consumer:** `InquiryConsumerService.consumeInquiry()`
 
 **Описание:**
-- Слушает топик `payment_enquiry` (маппится на `inquiry.payment.status.update`)
+- Слушает топик `inquiry.payment.status.update`
 - Получает `PaymentEvent` с полями:
   - `inquiryRefId` (UUID)
   - `paymentStatus` (enum: APPROVED, DECLINED, NOT_SENT)
@@ -556,29 +544,13 @@ graph TB
   - `DECLINED` или другие → `Status.REJECTED`
 - Сохраняет изменения в БД
 
-**Kafka Topic:** `payment_enquiry` (конфигурируется через `PAYMENT_TO_INQUIRY_TOPIC`)
+**Kafka Topic:** `inquiry.payment.status.update` (конфигурируется через `PAYMENT_TO_INQUIRY_TOPIC`)
 
 **Message Format:** `PaymentEvent` (JSON)
 - `inquiryRefId` (UUID)
 - `paymentStatus` (PaymentStatus из inquiry-service: DECLINED, APPROVED, NOT_SENT)
 
-**Проблемы:**
-1. **Несоответствие названий топиков:**
-   - Payment Service отправляет в: `inquiry.payment.status.update`
-   - Inquiry Service слушает: `payment_enquiry` (из переменной окружения)
-   - **Необходимо проверить соответствие названий топиков!**
-
-2. **Несоответствие форматов сообщений:**
-   - Payment Service отправляет: `InquiryResponse` (inquiryId: String, paymentStatus: PaymentStatus из payment-service)
-   - Inquiry Service ожидает: `PaymentEvent` (inquiryRefId: UUID, paymentStatus: PaymentStatus из inquiry-service)
-   - **Требуется маппинг или унификация форматов!**
-
-3. **Несоответствие enum PaymentStatus:**
-   - Payment Service использует: RECEIVED, PENDING, DECLINED, APPROVED, NOT_SENT
-   - Inquiry Service использует: DECLINED, APPROVED, NOT_SENT
-   - **Нужен маппинг статусов**
-
-**Статус:** ❌ Не реализовано
+**Статус:** ✅ Реализовано
 
 ---
 
@@ -589,9 +561,9 @@ graph TB
 1. **Проверить существование клиента в User Profile:**
    - Обратиться к Customer Service для получения информации о клиенте
    - Customer Service хранит `profileRefId` - ссылку на пользователя в User Profile
-   - Если `profileRefId` отсутствует или пользователь не существует в User Profile:
-     - Inquiry Service инициирует создание нового пользователя в User Profile
-     - Customer Service должен прокинуть данные пользователя в User Profile
+   - Если пользователь не существует в Customer Service:
+     - Customer Service должен запросить данные пользователя в User Profile
+     - Customer Service создает нового пользователя
 
 2. **Добавить клиента в учебную группу:**
    - После подтверждения данных о пользователе из Customer Service
@@ -599,17 +571,15 @@ graph TB
    - Группа ассоциируется с продуктом, который приобрел клиент
    - Используется глобальный идентификатор пользователя из User Profile
 
-**Текущий статус:** ❌ Не реализовано
+**Текущий статус:** ✅ Реализовано
 
 **Ожидаемое поведение:**
 
 #### 4.1. Customer Service → User Profile
 
 **Требования:**
-- Customer Service должен прокидывать данные пользователя в User Profile
+- Customer Service должен запрашивать данные пользователя в User Profile
 - Отправлять только минимально необходимые данные
-- Использовать HTTP (non-persistent) или асинхронную коммуникацию
-- Тип коммуникации должен быть согласован с User Profile
 - При ошибке должен быть предусмотрен retry без создания дубликатов
 
 **DoD:**
@@ -620,11 +590,11 @@ graph TB
 
 **Описание:**
 - Inquiry Service получает `customerRefId` из заявки
-- Вызывает Customer Service: `GET /api/customers/{customerRefId}`
+- Вызывает Customer Service: `GET /api/customers/by-profile/{profileRefId}`
 - Получает `CustomerResponse` с полем `profileRefId`
-- Если `profileRefId` отсутствует или пользователь не найден в User Profile:
-  - Создает пользователя в User Profile через Customer Service
-  - Customer Service прокидывает данные в User Profile
+- Если пользователь не найден в Customer Service:
+  - Customer Service запрашивает данные пользователя в User Profile
+  - Создает пользователя в Customer Service
 
 #### 4.3. Inquiry Service → Arrangement Service
 
@@ -650,23 +620,18 @@ graph TB
 - Клиент существует в базе данных клиентов (подтверждено Customer Service)
 - Клиент добавлен в учебную группу в LMS (Arrangement Service)
 
-**Рекомендация:** 
-- Реализовать REST клиент в Inquiry Service для вызова Customer Service
-- Реализовать интеграцию Customer Service → User Profile
-- Реализовать Kafka producer в Inquiry Service для отправки события `inquiry.paid`
-- Реализовать Kafka listener в Arrangement Service для добавления участника в группу
-
-
 ---
 
 ## Kafka Topics **TODO**
 
-| Topic Name | Producer | Consumer | Message Type | Описание |
-|------------|----------|----------|--------------|----------|
-| `command.payments.create` | Payment Service (Scheduler) | XPayment Adapter | `PaymentDto` | Команда на создание платежа во внешнем провайдере |
-| `command.payments.update` | XPayment Adapter | Payment Service | `PaymentResponse` | Обновление статуса платежа от провайдера |
-| `inquiry.payment.status.update` | Payment Service | Inquiry Service | `InquiryResponse` | Уведомление об изменении статуса платежа для заявки |
-| `payment_enquiry` | Payment Service | Inquiry Service | `PaymentEvent` | **⚠️ Проблема:** Должен маппиться на `inquiry.payment.status.update` |
+| Topic Name | Producer | Consumer            | Message Type       | Описание                                                        |
+|------------|----------|---------------------|--------------------|-----------------------------------------------------------------|
+| `command.payments.create` | Payment Service (Scheduler) | XPayment Adapter    | `PaymentDto`       | Команда на создание платежа во внешнем провайдере               |
+| `command.payments.update` | XPayment Adapter | Payment Service     | `PaymentResponse`  | Обновление статуса платежа от провайдера                        |
+| `inquiry.payment.status.update` | Payment Service | Inquiry Service     | `InquiryResponse`  | Уведомление об изменении статуса платежа для заявки             |
+| `inquiry.payment.status.update` | Payment Service | Inquiry Service     | `PaymentEvent`     | Перевод заявки в статус оплачено                                |
+| `inquiry.paid` | Inquiry Service | Arrangement Service | `ArrangementEvent` | Инициирование добавления участника в группу после оплаты заявки |
+| `inquiry.paid` | Inquiry Service | Arrangement Service     | `EnrollmentEvent`     | Добавление участника в группу                                   |
 
 
 
@@ -683,7 +648,7 @@ graph TB
 
 - **PAYMENT** - менеджер провел работу с заявкой и выставил счет. Ожидается оплата от клиента. На этом этапе должен автоматически создаваться платеж в Payment Service.
 
-- **PAID** - менеджер подтвердил оплату от клиента или получено подтверждение через Payment Service. Заявка успешно отработана. После этого статуса должен происходить onboarding клиента и добавление в группу обучения.
+- **PAID** - получено подтверждение через Payment Service. Заявка успешно отработана. После этого статуса должен происходить onboarding клиента и добавление в группу обучения.
 
 - **REJECTED** - менеджер получил отказ в процессе продажи. Может быть установлен из любого статуса (процесс не линейный). Например, клиент узнал стоимость и отказался - заявка переводится в статус "дорого" (REJECTED с причиной).
 
