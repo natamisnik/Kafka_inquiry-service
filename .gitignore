@@ -13,3 +13,7 @@ logs/
 
 ### Test files ###
 http-requests
+
+### Monitoring ###
+monitoring/grafana
+monitoring/prometheus

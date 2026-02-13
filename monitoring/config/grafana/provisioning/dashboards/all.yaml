@@ -1,0 +1,11 @@
+# config/grafana/provisioning/dashboards/all.yaml
+apiVersion: 1
+
+providers:
+  - name: 'default'
+    folder: 'application'
+    type: file
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards

@@ -1,0 +1,391 @@
+ {
+    "title": "Inquiry Service - JVM Dashboard",
+    "description": "Мониторинг Inquiry Service (Spring Boot 3.5.7)",
+    "tags": ["inquiry-service", "spring-boot", "jvm"],
+    "style": "dark",
+    "timezone": "browser",
+    "refresh": "10s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "📊 Обзор приложения",
+        "type": "row",
+        "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0}
+      },
+      {
+        "id": 2,
+        "title": "Статус",
+        "type": "stat",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 3, "w": 4, "x": 0, "y": 1},
+        "targets": [{
+          "expr": "up{job=\"spring-boot-app\"}",
+          "refId": "A"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {
+                "type": "value",
+                "options": {
+                  "0": {"color": "red", "text": "❌ DOWN"},
+                  "1": {"color": "green", "text": "✅ UP"}
+                }
+              }
+            ],
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": null},
+                {"color": "green", "value": 0.5}
+              ]
+            }
+          }
+        },
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "center"
+        }
+      },
+      {
+        "id": 3,
+        "title": "Время работы",
+        "type": "stat",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 3, "w": 4, "x": 4, "y": 1},
+        "targets": [{
+          "expr": "process_uptime_seconds{job=\"spring-boot-app\"}",
+          "refId": "A"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "decimals": 0
+          }
+        },
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none"
+        }
+      },
+      {
+        "id": 4,
+        "title": "Heap %",
+        "type": "stat",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 3, "w": 4, "x": 8, "y": 1},
+        "targets": [{
+          "expr": "sum(jvm_memory_used_bytes{area=\"heap\", job=\"spring-boot-app\"}) * 100 / sum(jvm_memory_max_bytes{area=\"heap\", job=\"spring-boot-app\"})",
+          "refId": "A"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 1,
+            "min": 0,
+            "max": 100
+          }
+        },
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "center"
+        }
+      },
+      {
+        "id": 5,
+        "title": "Запросов/сек",
+        "type": "stat",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 3, "w": 4, "x": 12, "y": 1},
+        "targets": [{
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"spring-boot-app\"}[1m]))",
+          "refId": "A"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "decimals": 1
+          }
+        },
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none"
+        }
+      },
+      {
+        "id": 6,
+        "title": "Ошибок 5xx/сек",
+        "type": "stat",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 3, "w": 4, "x": 16, "y": 1},
+        "targets": [{
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"spring-boot-app\", status=~\"5..\"}[1m]))",
+          "refId": "A"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "decimals": 2,
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 0.1},
+                {"color": "red", "value": 1}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 7,
+        "title": "📈 Память JVM",
+        "type": "row",
+        "gridPos": {"h": 1, "w": 24, "x": 0, "y": 4}
+      },
+      {
+        "id": 8,
+        "title": "Heap память",
+        "type": "timeseries",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 5},
+        "targets": [
+          {
+            "expr": "sum(jvm_memory_used_bytes{area=\"heap\", job=\"spring-boot-app\"})",
+            "legendFormat": "Heap Used",
+            "refId": "A"
+          },
+          {
+            "expr": "sum(jvm_memory_committed_bytes{area=\"heap\", job=\"spring-boot-app\"})",
+            "legendFormat": "Heap Committed",
+            "refId": "B"
+          },
+          {
+            "expr": "sum(jvm_memory_max_bytes{area=\"heap\", job=\"spring-boot-app\"})",
+            "legendFormat": "Heap Max",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "bytes",
+            "min": 0
+          }
+        },
+        "options": {
+          "legend": {"displayMode": "table", "placement": "bottom"},
+          "tooltip": {"mode": "multi"}
+        }
+      },
+      {
+        "id": 9,
+        "title": "Non-Heap память",
+        "type": "timeseries",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 5},
+        "targets": [
+          {
+            "expr": "sum(jvm_memory_used_bytes{area=\"nonheap\", job=\"spring-boot-app\"})",
+            "legendFormat": "Non-Heap Used",
+            "refId": "A"
+          },
+          {
+            "expr": "sum(jvm_memory_committed_bytes{area=\"nonheap\", job=\"spring-boot-app\"})",
+            "legendFormat": "Non-Heap Committed",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "bytes",
+            "min": 0
+          }
+        }
+      },
+      {
+        "id": 10,
+        "title": "🚀 HTTP метрики",
+        "type": "row",
+        "gridPos": {"h": 1, "w": 24, "x": 0, "y": 13}
+      },
+      {
+        "id": 11,
+        "title": "Количество запросов",
+        "type": "timeseries",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 14},
+        "targets": [{
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"spring-boot-app\"}[1m]))",
+          "legendFormat": "Все запросы",
+          "refId": "A"
+        }, {
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"spring-boot-app\", status=~\"2..\"}[1m]))",
+          "legendFormat": "2xx Успешно",
+          "refId": "B"
+        }, {
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"spring-boot-app\", status=~\"4..\"}[1m]))",
+          "legendFormat": "4xx Клиентские",
+          "refId": "C"
+        }, {
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"spring-boot-app\", status=~\"5..\"}[1m]))",
+          "legendFormat": "5xx Серверные",
+          "refId": "D"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "min": 0
+          }
+        }
+      },
+      {
+        "id": 12,
+        "title": "Время ответа",
+        "type": "timeseries",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 14},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(http_server_requests_seconds_bucket{job=\"spring-boot-app\"}[1m]))",
+            "legendFormat": "95-й перцентиль",
+            "refId": "A"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(http_server_requests_seconds_bucket{job=\"spring-boot-app\"}[1m]))",
+            "legendFormat": "Медиана",
+            "refId": "B"
+          },
+          {
+            "expr": "rate(http_server_requests_seconds_sum{job=\"spring-boot-app\"}[1m]) / rate(http_server_requests_seconds_count{job=\"spring-boot-app\"}[1m])",
+            "legendFormat": "Среднее",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "min": 0,
+            "decimals": 3
+          }
+        }
+      },
+      {
+        "id": 13,
+        "title": "Топ 5 эндпоинтов",
+        "type": "table",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 14},
+        "targets": [{
+          "expr": "topk(5, sum by(uri, method, status) (rate(http_server_requests_seconds_count{job=\"spring-boot-app\"}[1m])))",
+          "format": "table",
+          "instant": true,
+          "refId": "A"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "decimals": 1
+          }
+        },
+        "options": {
+          "showHeader": true,
+          "sortBy": []
+        }
+      },
+      {
+        "id": 14,
+        "title": "⚙️ JVM и Система",
+        "type": "row",
+        "gridPos": {"h": 1, "w": 24, "x": 0, "y": 22}
+      },
+      {
+        "id": 15,
+        "title": "Использование CPU",
+        "type": "timeseries",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 23},
+        "targets": [
+          {
+            "expr": "process_cpu_usage{job=\"spring-boot-app\"} * 100",
+            "legendFormat": "Процесс CPU %",
+            "refId": "A"
+          },
+          {
+            "expr": "system_cpu_usage{job=\"spring-boot-app\"} * 100",
+            "legendFormat": "Система CPU %",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100
+          }
+        }
+      },
+      {
+        "id": 16,
+        "title": "Потоки JVM",
+        "type": "timeseries",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 23},
+        "targets": [
+          {
+            "expr": "jvm_threads_live_threads{job=\"spring-boot-app\"}",
+            "legendFormat": "Живые потоки",
+            "refId": "A"
+          },
+          {
+            "expr": "jvm_threads_daemon_threads{job=\"spring-boot-app\"}",
+            "legendFormat": "Демон-потоки",
+            "refId": "B"
+          },
+          {
+            "expr": "jvm_threads_peak_threads{job=\"spring-boot-app\"}",
+            "legendFormat": "Пик потоков",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "min": 0
+          }
+        }
+      },
+      {
+        "id": 17,
+        "title": "Сборка мусора",
+        "type": "timeseries",
+        "datasource": "Prometheus",
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 23},
+        "targets": [
+          {
+            "expr": "rate(jvm_gc_pause_seconds_count{job=\"spring-boot-app\"}[1m])",
+            "legendFormat": "Коллекций/сек",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(jvm_gc_pause_seconds_sum{job=\"spring-boot-app\"}[1m])",
+            "legendFormat": "Время GC/сек",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "min": 0
+          }
+        }
+      }
+    ],
+    "time": {
+      "from": "now-15m",
+      "to": "now"
+    },
+    "timepicker": {
+      "refresh_intervals": ["5s", "10s", "30s", "1m", "5m", "15m", "30m", "1h"],
+      "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "2d", "7d", "30d"]
+    }
+  }
