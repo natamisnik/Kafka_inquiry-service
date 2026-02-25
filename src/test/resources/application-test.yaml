@@ -7,25 +7,39 @@ spring:
       resource server:
         jwt:
           issuer-uri: mock://test-issuer
-
   kafka:
-    bootstrap-servers: localhost:9092
     consumer:
-      group-id: "test-group-${random.int}"
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      auto-offset-reset: earliest
       properties:
-          spring.json.trusted.packages: "com.iprody.inquiry.kafka.dto"
-          spring.json.value.default.type: com.iprody.inquiry.kafka.dto.PaymentEvent
+        spring.json.trusted.packages: "com.iprody.inquiry.kafka.dto"
+        spring.json.type.mapping: |
+          sagaPaymentEvent: com.iprody.inquiry.kafka.dto.SagaPaymentEvent,
+          sagaArrangementEvent: com.iprody.inquiry.kafka.dto.SagaArrangementEvent,
+          arrangementEvent: com.iprody.inquiry.kafka.dto.ArrangementEvent
+      group-id: inquiry-service-${random.uuid}
+
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       properties:
-        spring.json.value.default.type: com.iprody.inquiry.kafka.dto.ArrangementEvent
+        spring.json.type.mapping: |
+          sagaInquiryEvent: com.iprody.inquiry.kafka.dto.SagaInquiryEvent,
+          sagaCompensateEvent: com.iprody.inquiry.kafka.dto.SagaCompensateEvent,
+          arrangementEvent: com.iprody.inquiry.kafka.dto.ArrangementEvent
+
     topics:
-      payment-to-inquiry-topic: test.payment.status.update
+      saga-inquiry-started-topic: test.saga.inquiry.started
+      saga-compensate-topic: test.saga.compensate
       inquiry-to-arrangement-topic: test.inquiry.paid
+
+      saga-payment-completed-topic: saga.payment.completed
+      saga-payment-failed-topic: saga.payment.failed
+      saga-arrangement-completed-topic: saga.arrangement.completed
+      saga-arrangement-failed-topic: saga.arrangement.failed
+
+
+
 app:
   trace-id:
     header: trace-id

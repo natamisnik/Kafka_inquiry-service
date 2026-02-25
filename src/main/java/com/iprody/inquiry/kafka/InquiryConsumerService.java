@@ -1,7 +1,6 @@
 package com.iprody.inquiry.kafka;
 
-import com.iprody.inquiry.kafka.dto.PaymentEvent;
-import com.iprody.inquiry.kafka.dto.PaymentStatus;
+import com.iprody.inquiry.kafka.dto.*;
 import com.iprody.inquiry.service.InquiryService;
 import com.iprody.inquiry.service.IprodyManagementService;
 import com.iprody.inquiry.service.domain.Inquiry;
@@ -14,6 +13,8 @@ import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.Objects;
 
 @Service
@@ -30,26 +31,83 @@ public class InquiryConsumerService {
     }
 
     @KafkaListener(
-            topics = "${spring.kafka.topics.payment-to-inquiry-topic}",
+            topics = "${spring.kafka.topics.saga-payment-completed-topic}",
             groupId = "${spring.kafka.consumer.group-id}"
     )
     @Transactional
-    public void consumeInquiry(@Payload final PaymentEvent payment) {
-        log.info("Received payment event: {}", payment);
+    public void consumePaymentComplete(@Payload final SagaPaymentEvent payment) {
+        log.info("Received saga payment event: {}", payment);
        try {
-           if (isValid(payment)) {
+           if (isSagaPaymentEventValid(payment)) {
                processInquiry(payment);
            } else {
                log.error("Invalid payment event received: {}", payment);
            }
-       } catch (NotFoundException e) {
-           log.error("Customer not found for inquiry guid {}", payment.inquiryRefId());
        } catch (AppException e) {
            log.error("Exception by handle paid inquiry with id : {}", payment.inquiryRefId(), e);
        }
     }
 
-    private void processInquiry(final PaymentEvent event) {
+    @KafkaListener(
+            topics = "${spring.kafka.topics.saga-arrangement-completed-topic}",
+            groupId = "${spring.kafka.consumer.group-id}"
+    )
+    @Transactional
+    public void consumeArrangementComplete(@Payload final SagaArrangementEvent arrangementEvent) {
+            if (isSagaArrangementEventValid(arrangementEvent)) {
+                log.info("Received Saga Arrangement  completed Event {}", arrangementEvent);
+            } else {
+                log.error("Invalid arrangement event received: {}", arrangementEvent);
+            }
+    }
+
+    @KafkaListener(
+            topics = "${spring.kafka.topics.saga-payment-failed-topic}",
+            groupId = "${spring.kafka.consumer.group-id}"
+    )
+    @Transactional
+    public void consumePaymentFailedEvent(@Payload final SagaPaymentEvent payment) {
+        log.info("Received saga payment failed event: {}", payment);
+        try {
+            if (isSagaPaymentEventValid(payment)) {
+                var failedSagaEvent = new SagaCompensateEvent(
+                        payment.inquiryRefId(),
+                        FailedStepType.PAYMENT,
+                        payment.errorReason(),
+                        Timestamp.from(Instant.now()));
+                processFailedInquiry(failedSagaEvent);
+            } else {
+                log.error("Invalid payment event received: {}", payment);
+            }
+        }  catch (AppException e) {
+            log.error("Exception by handle saga payment failed with id : {}", payment.inquiryRefId(), e);
+        }
+    }
+
+    @KafkaListener(
+            topics = "${spring.kafka.topics.saga-arrangement-failed-topic}",
+            groupId = "${spring.kafka.consumer.group-id}"
+    )
+    @Transactional
+    public void consumeArrangementFailedEvent(@Payload final SagaArrangementEvent event) {
+        log.info("Received saga arrangement failed event: {}", event);
+        try {
+            if (isSagaArrangementEventValid(event)) {
+                var failedSagaEvent = new SagaCompensateEvent(
+                        event.inquiryRefId(),
+                        FailedStepType.ARRANGEMENT,
+                        event.errorReason(),
+                        Timestamp.from(Instant.now()));
+                processFailedInquiry(failedSagaEvent);
+            } else {
+                log.error("Invalid arrangement event received: {}", event);
+            }
+        }  catch (AppException e) {
+            log.error("Exception by handle saga arrangement failed with id : {}", event.inquiryRefId(), e);
+        }
+    }
+
+    private void processInquiry(final SagaPaymentEvent event) {
         Inquiry inquiry;
         try {
             inquiry = inquiryService.getInquiry(event.inquiryRefId());
@@ -57,20 +115,36 @@ public class InquiryConsumerService {
             log.error("Inquiry not found: {}", event.inquiryRefId());
             return;
         }
-        if (Objects.equals(event.paymentStatus(), PaymentStatus.APPROVED)) {
+        if (Objects.equals(event.status(), PaymentStatus.APPROVED)) {
             inquiry.setStatus(Status.PAID);
             inquiryService.saveInquiry(inquiry);
             iprodyManagementService.handlePaidInquiry(inquiry);
-        } else {
-            inquiry.setStatus(Status.REJECTED);
-            inquiryService.saveInquiry(inquiry);
         }
         log.info("Inquiry processed with new payment status: {}", inquiry);
     }
 
-    private boolean isValid(final PaymentEvent event) {
+    private void processFailedInquiry(final SagaCompensateEvent event) {
+        Inquiry inquiry;
+        try {
+            inquiry = inquiryService.getInquiry(event.inquiryRefId());
+        } catch (NotFoundException e) {
+            log.error("Inquiry not found: {}", event.inquiryRefId());
+            return;
+        }
+        inquiry.setStatus(Status.REJECTED);
+        inquiryService.saveInquiry(inquiry);
+        iprodyManagementService.handleFailedSaga(event);
+    }
+
+
+    private boolean isSagaPaymentEventValid(final SagaPaymentEvent event) {
         return event != null
                 && event.inquiryRefId() != null
-                && event.paymentStatus() != null;
+                && event.status() != null;
+    }
+
+    private boolean isSagaArrangementEventValid(final SagaArrangementEvent event) {
+        return event != null
+                && event.inquiryRefId() != null;
     }
 }

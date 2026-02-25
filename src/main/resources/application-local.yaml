@@ -1,0 +1,81 @@
+server:
+  port: 8081
+  ssl:
+    enabled: false
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:inquiry-service}
+    username: ${DB_USER:admin}
+    password: ${DB_PW:admin}
+
+  security:
+    oauth2:
+      resource-server:
+        jwt:
+          issuer-uri: http://${KEYCLOAK_HOST:localhost}:8080/realms/iprody
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.iprody.inquiry.kafka.dto"
+        spring.json.type.mapping: |
+          sagaPaymentEvent: com.iprody.inquiry.kafka.dto.SagaPaymentEvent,
+          sagaArrangementEvent: com.iprody.inquiry.kafka.dto.SagaArrangementEvent
+        spring.json.value.default.type: com.iprody.inquiry.kafka.dto.PaymentEvent
+      group-id: "inquiry-service"
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.type.mapping: |
+          sagaInquiryEvent: com.iprody.inquiry.kafka.dto.SagaInquiryEvent,
+          sagaCompensateEvent: com.iprody.inquiry.kafka.dto.SagaCompensateEvent,
+          arrangementEvent: com.iprody.inquiry.kafka.dto.ArrangementEvent
+
+    topics:
+      saga-inquiry-started-topic: ${SAGA_INQUIRY_STARTED_TOPIC:saga.inquiry.started}
+      saga-compensate-topic: ${SAGA_COMPENSATE_TOPIC:saga.compensate}
+      inquiry-to-arrangement-topic: ${INQUIRY_TO_ARRANGEMENT_TOPIC:inquiry.paid}
+
+      saga-payment-completed-topic: ${SAGA_PAYMENT_COMPLETED_TOPIC:saga.payment.completed}
+      saga-payment-failed-topic: ${SAGA_PAYMENT_FAILED_TOPIC:saga.payment.failed}
+      saga-arrangement-completed-topic: ${SAGA_ARRANGEMENT_COMPLETED_TOPIC:saga.arrangement.completed}
+      saga-arrangement-failed-topic: ${SAGA_ARRANGEMENT_FAILED_TOPIC:saga.arrangement.failed}
+
+app:
+  trace-id:
+    header: ${TRACE_ID_HEADER:trace-id}
+  services:
+    customer:
+      api:
+        get: ${CUSTOMER_API_GET:http://localhost:8080/customers}
+    product:
+      api:
+        get: ${PRODUCT_API_GET:http://localhost:8080/products}
+    payment:
+      api:
+        post: ${Payment_API_POST:http://localhost:8080/api/payments}
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    distribution:
+      percentiles-histogram:
+        "[http.server.requests]": true
+  prometheus:
+    metrics:
+      export:
+        enabled: true

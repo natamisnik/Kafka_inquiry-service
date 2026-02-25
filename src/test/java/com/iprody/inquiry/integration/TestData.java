@@ -42,6 +42,11 @@ public class TestData {
             null,
             null);
 
+    public static final InquiryUpdateDataDto INQUIRY_STATUS_IN_PROGRESS = new InquiryUpdateDataDto(
+            Status.IN_PROGRESS,
+            null,
+            null);
+
     public static final CustomerResponse CUSTOMER_RESPONSE =
             new CustomerResponse(
                     UUID.randomUUID(),
