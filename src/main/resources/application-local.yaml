@@ -9,12 +9,6 @@ spring:
     username: ${DB_USER:admin}
     password: ${DB_PW:admin}
 
-  security:
-    oauth2:
-      resource-server:
-        jwt:
-          issuer-uri: http://${KEYCLOAK_HOST:localhost}:8080/realms/iprody
-
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
 
