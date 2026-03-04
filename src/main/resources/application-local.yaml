@@ -20,7 +20,6 @@ spring:
         spring.json.type.mapping: |
           sagaPaymentEvent: com.iprody.inquiry.kafka.dto.SagaPaymentEvent,
           sagaArrangementEvent: com.iprody.inquiry.kafka.dto.SagaArrangementEvent
-        spring.json.value.default.type: com.iprody.inquiry.kafka.dto.PaymentEvent
       group-id: "inquiry-service"
 
     producer:
@@ -30,7 +29,7 @@ spring:
         spring.json.type.mapping: |
           sagaInquiryEvent: com.iprody.inquiry.kafka.dto.SagaInquiryEvent,
           sagaCompensateEvent: com.iprody.inquiry.kafka.dto.SagaCompensateEvent,
-          arrangementEvent: com.iprody.inquiry.kafka.dto.ArrangementEvent
+          enrollmentEventDto: com.iprody.inquiry.kafka.dto.ArrangementEvent
 
     topics:
       saga-inquiry-started-topic: ${SAGA_INQUIRY_STARTED_TOPIC:saga.inquiry.started}
